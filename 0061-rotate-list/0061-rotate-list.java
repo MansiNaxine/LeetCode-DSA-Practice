@@ -11,38 +11,48 @@
 class Solution {
     public ListNode rotateRight(ListNode head, int k) {
 
-        //Edge case
         if(head == null || head.next == null) return head;
-
-        //First find the length of the given Node list
         int len = 0;
         ListNode temp = head;
-        ListNode prevNode = null;
         while(temp != null) {
             len += 1;
-            prevNode = temp;
             temp = temp.next;
         }
+        
         k = k%len;
-        if(len == k || k == 0) return head;
 
-        int dist = len - k;
-        int cnt = 0;
+        int findNodeIndex = len - k;
         temp = head;
+        int index = 0;
+
+        while(temp != null && index != findNodeIndex) {
+            index += 1;
+            if(index == findNodeIndex) break;
+            temp = temp.next;
+        }
+
+        ListNode nextNode = temp.next;
+        temp.next = null;
+        ListNode reverseFirstNode = reverseHead(nextNode);
+        ListNode firstHead = head;
+        ListNode reverseSecondNode = reverseHead(head);
+        firstHead.next = reverseFirstNode;
+        return reverseHead(reverseSecondNode);
+
+    }
+
+    public ListNode reverseHead(ListNode head) {
+
+        ListNode prev = null;
+        ListNode temp = head;
 
         while(temp != null) {
-            cnt += 1;
-            if(cnt == dist) {
-                ListNode nextNode = temp.next;
-                temp.next = null;
-                prevNode.next = head;
-                return nextNode;
-            }
-
-            temp = temp.next;
+            ListNode nextNode = temp.next;
+            temp.next = prev;
+            prev = temp;
+            temp = nextNode;
         }
 
-        return head;
-        
+        return prev;
     }
 }
